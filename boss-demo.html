@@ -8,6 +8,10 @@
      is attached and no Bluetooth is used. Built 2026-12-10.
      This is NOT a new settled version; the app version identity
      inside is unchanged from the source candidate. -->
+<!-- DEMO v2 (2026-12-10): adds the demo-scoped first-run guided tour
+     (the fc-demo-tour block after the DEMO badge; build-demo-v2.py).
+     App code, the embedded game document and all v1 demo behaviour
+     are unchanged; the tour exists only in this demo build. -->
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -1289,6 +1293,207 @@
       });
     </script>
     <div id="fcDemoBadge" role="note" aria-label="Demo notice">DEMO — simulated board</div>
+
+<style id="fc-demo-tour-css">
+  #fcDtRoot { position: fixed; inset: 0; z-index: 99990; pointer-events: none; display: none; }
+  #fcDtBox { position: absolute; border: 3px solid #ffd34d; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(6,8,14,.55); pointer-events: none; }
+  #fcDtCard { position: absolute; left: 10px; right: 10px; background: #141a26; color: #f2f5fa; border: 1px solid #ffd34d; border-radius: 12px; padding: 12px; pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #fcDtLine { font-weight: 700; line-height: 1.35; }
+  #fcDtCount { font-size: .72rem; opacity: .75; margin-top: 4px; }
+  #fcDtRow { display: flex; gap: 8px; margin-top: 10px; }
+  #fcDtSkip, #fcDtNext { pointer-events: auto; }
+</style>
+<script id="fc-demo-tour-js">
+/* [boss-demo v2] Demo-scoped first-run guided tour. Exists ONLY in the
+ * demo build; guarded on the demo flag; never speaks; never touches
+ * app state except the two controls its action steps ask the viewer
+ * to tap (the dashboard switcher and Focus Mode), which are the app's
+ * own controls doing their own real work. Overlay pattern mirrors the
+ * app's own tour: click-transparent root, gold spotlight box, card
+ * whose buttons are the only tap targets — so a step that says "tap
+ * the real control" can only be advanced BY that control. */
+(function () {
+  "use strict";
+  if (!window.__FC_BOSS_DEMO__) return;
+  if (window.__fcDemoTour) return;
+  var DONE_KEY = "floatcore.bossDemo.tour.v1";
+  var STEPS = [
+    { target: "#fcDemoBadge", nextLabel: "Show me around",
+      line: "Welcome to FloatCore \u2014 the app that rides with your board. The honest part first: this is a demo. A simulated board is connected (that's the badge up top), so the Dash is live, the numbers move, and the whole app is open to explore \u2014 but no real board is involved." },
+    { target: "#stage", nextLabel: "Next",
+      line: "This is the Dash: speed, battery, motor duty, fault status \u2014 the board at a glance. Right now it's running a simulated ride on a loop, so the numbers keep moving on their own." },
+    { target: "#switcher", action: "theme",
+      line: "This row is the dashboard switcher. The Dash has eight faces \u2014 the name between the arrows is the one you're on, the arrow buttons step through the rest, and the dots jump straight to any of them. Your pick is remembered for next time. Try it: tap the \u203a arrow and watch the dash change." },
+    { target: "#pkFocusBtn", action: "focusOn",
+      line: "Same row, the Focus button. Focus Mode strips the screen down to nothing but the dashboard \u2014 header, tabs and switcher all hide. That's the view you ride with. Tap Focus." },
+    { target: "#pkFocusHandle", action: "focusOff",
+      line: "This is Focus Mode \u2014 just the dash, nothing else on screen. Everything comes back with the SHOW tab on the right edge. Tap SHOW." },
+    { target: ".pk-tabs", nextLabel: "Next",
+      line: "The tab bar is the rest of FloatCore. Log \u2014 every ride, on the record. Tune \u2014 the board's motor config, live. Security \u2014 lock the board and arm the guard. Ghost \u2014 play back your recorded rides. Onboard \u2014 Pimple, the onboard advisor. Play \u2014 practice when you can't ride. Market \u2014 rider-to-rider boards and parts; example listings in this demo. Garage \u2014 the workshop bay for your boards. World \u2014 the build bench and design gallery." },
+    { target: null, nextLabel: "Done",
+      line: "That's the tour. Everything you saw ran on the simulated board \u2014 in the full app, these same screens run on a real board's live data. Switch dashboards any time from the Dash, and if you want this tour again, 'Take the tour' is on the Onboard tab." }
+  ];
+  var idx = -1, active = false, els = null, placeTimer = null, detachAction = null;
+
+  function focusIsOn() {
+    var app = document.getElementById("pkApp");
+    return !!(app && app.classList.contains("pk-focus"));
+  }
+  function storeGet() {
+    try { return window.localStorage.getItem(DONE_KEY) === "1"; }
+    catch (e) { return true; } /* a broken store must never trap a viewer in the tour */
+  }
+  function storeSet() {
+    try { window.localStorage.setItem(DONE_KEY, "1"); } catch (e) { /* never throw */ }
+  }
+  function ensureEls() {
+    if (els) return els;
+    var root = document.createElement("div"); root.id = "fcDtRoot";
+    var box = document.createElement("div"); box.id = "fcDtBox";
+    var card = document.createElement("div"); card.id = "fcDtCard";
+    var line = document.createElement("div"); line.id = "fcDtLine";
+    var count = document.createElement("div"); count.id = "fcDtCount";
+    var row = document.createElement("div"); row.id = "fcDtRow";
+    var skip = document.createElement("button");
+    skip.type = "button"; skip.id = "fcDtSkip"; skip.className = "pk-btn"; skip.textContent = "Skip";
+    skip.addEventListener("click", function () { end(true); });
+    var next = document.createElement("button");
+    next.type = "button"; next.id = "fcDtNext"; next.className = "pk-btn pk-btn-gold"; next.textContent = "Next";
+    next.addEventListener("click", function () { advance(); });
+    row.appendChild(skip); row.appendChild(next);
+    card.appendChild(line); card.appendChild(count); card.appendChild(row);
+    root.appendChild(box); root.appendChild(card);
+    document.body.appendChild(root);
+    els = { root: root, box: box, card: card, line: line, count: count, skip: skip, next: next };
+    return els;
+  }
+  function place() {
+    if (!active || !els) return;
+    var step = STEPS[idx];
+    var el = step && step.target ? document.querySelector(step.target) : null;
+    if (!el) { els.box.style.display = "none"; els.card.style.top = "84px"; return; }
+    var r = el.getBoundingClientRect();
+    if (!r.width && !r.height) { els.box.style.display = "none"; els.card.style.top = "84px"; return; }
+    els.box.style.display = "block";
+    els.box.style.left = Math.max(2, r.left - 5) + "px";
+    els.box.style.top = Math.max(2, r.top - 5) + "px";
+    els.box.style.width = (r.width + 10) + "px";
+    els.box.style.height = (r.height + 10) + "px";
+    var cardH = els.card.offsetHeight || 150;
+    var top = r.bottom + 14;
+    if (top + cardH > window.innerHeight - 8) top = Math.max(8, window.innerHeight - cardH - 10);
+    els.card.style.top = top + "px";
+  }
+  function armAction(step) {
+    disarmAction(); /* the OUTER disarm: tears down the previous step's arming */
+    var fired = false, listeners = [], pollTimer = null;
+    function on(el, fn) { if (el) { el.addEventListener("click", fn); listeners.push([el, fn]); } }
+    function disarmSelf() {
+      listeners.forEach(function (t) { t[0].removeEventListener("click", t[1]); });
+      listeners = [];
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (detachAction === disarmSelf) detachAction = null;
+    }
+    function succeed() {
+      if (fired) return; fired = true;
+      disarmSelf();
+      setTimeout(function () { if (active) advance(); }, 650);
+    }
+    detachAction = disarmSelf;
+    if (step.action === "theme") {
+      var nameEl = document.getElementById("themeName");
+      var before = nameEl ? nameEl.textContent : "";
+      on(document.getElementById("themeNext"), succeed);
+      on(document.getElementById("themePrev"), succeed);
+      var dots = document.getElementById("dots");
+      if (dots) Array.prototype.forEach.call(dots.querySelectorAll("button"), function (b) { on(b, succeed); });
+      pollTimer = setInterval(function () {
+        var n = document.getElementById("themeName");
+        if (n && n.textContent !== before) succeed();
+      }, 200);
+    } else if (step.action === "focusOn") {
+      on(document.getElementById("pkFocusBtn"), succeed);
+      pollTimer = setInterval(function () { if (focusIsOn()) succeed(); }, 200);
+    } else if (step.action === "focusOff") {
+      on(document.getElementById("pkFocusHandle"), succeed);
+      pollTimer = setInterval(function () { if (!focusIsOn()) succeed(); }, 200);
+    }
+  }
+  function disarmAction() { if (detachAction) { var d = detachAction; detachAction = null; d(); } }
+  function showStep() {
+    var step = STEPS[idx];
+    if (!step) { end(true); return; }
+    ensureEls();
+    els.root.style.display = "block";
+    els.line.textContent = step.line;
+    els.count.textContent = "Demo tour \u2014 step " + (idx + 1) + " of " + STEPS.length +
+      (step.action ? " \u00b7 this step moves on when you tap the control" : " \u00b7 Skip ends the tour");
+    els.next.style.display = step.action ? "none" : "";
+    els.next.textContent = step.nextLabel || "Next";
+    els.skip.style.display = (idx === STEPS.length - 1) ? "none" : "";
+    var el = step.target ? document.querySelector(step.target) : null;
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: "center" }); } catch (e) {} }
+    requestAnimationFrame(place);
+    if (step.action) armAction(step); else disarmAction();
+  }
+  function advance() {
+    if (!active) return;
+    idx++;
+    if (idx >= STEPS.length) { end(true); return; }
+    showStep();
+  }
+  function start() {
+    if (active) return;
+    idx = 0; active = true;
+    showStep();
+    if (placeTimer) clearInterval(placeTimer);
+    placeTimer = setInterval(place, 700);
+  }
+  function end(mark) {
+    if (mark) storeSet();
+    active = false; idx = -1;
+    disarmAction();
+    if (placeTimer) { clearInterval(placeTimer); placeTimer = null; }
+    if (els) els.root.style.display = "none";
+  }
+  window.addEventListener("resize", function () { if (active) place(); });
+  window.__fcDemoTour = {
+    version: 2,
+    start: start,
+    skip: function () { end(true); },
+    state: function () { return { step: idx, active: active, total: STEPS.length }; }
+  };
+  function addReplayButton() {
+    var host = document.getElementById("sec-onboard");
+    if (!host || document.getElementById("fcDemoTourBtn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "fcDemoTourBtn"; b.className = "pk-btn";
+    b.textContent = "Take the tour"; b.style.marginTop = "10px";
+    b.addEventListener("click", function () { start(); });
+    // Placement: TOP of the section, just under its header — #sec-onboard
+    // clips overflow, so an appended button lands below the fold and can
+    // never be seen (Tier 2 audit D2, 2026-12-10).
+    var fcFirst = host.firstElementChild;
+    if (fcFirst && fcFirst.nextSibling) host.insertBefore(b, fcFirst.nextSibling); else host.appendChild(b);
+  }
+  function bootReady() {
+    return !!(window.__fcBoot && window.__fcBoot.ok &&
+      document.getElementById("stageInner") && document.getElementById("switcher"));
+  }
+  var tries = 0;
+  var bootTimer = setInterval(function () {
+    tries++;
+    if (bootReady() || tries > 48) {
+      clearInterval(bootTimer);
+      try {
+        addReplayButton();
+        var force = /[?&]demotour\b/.test(window.location.search || "");
+        if (force || !storeGet()) setTimeout(function () { if (!active) start(); }, 500);
+      } catch (e) { if (window.console) console.info("[boss-demo tour] init failed, demo unaffected: " + e); }
+    }
+  }, 250);
+})();
+</script>
     <div id="pkApp">
       <header class="pk-head">
         <svg viewBox="0 0 48 48" width="27" height="27" aria-hidden="true">
