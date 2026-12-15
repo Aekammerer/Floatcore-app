@@ -4102,7 +4102,7 @@
           <div class="pk-panel">
             <div class="pk-state-line" data-measure>Add a board</div>
             <label class="pk-grg-label" for="grgFBoardId">Board ID (the name it connects under, or its serial)</label>
-            <input class="pk-grg-input" id="grgFBoardId" type="text" maxlength="60" placeholder="e.g. VESC board or OW300777">
+            <input class="pk-grg-input" id="grgFBoardId" type="text" maxlength="60" placeholder="e.g. VESC board or OW999999">
             <label class="pk-grg-label" for="grgFName">Display name</label>
             <input class="pk-grg-input" id="grgFName" type="text" maxlength="60" placeholder="e.g. XRV — Floatwheel ADV">
             <label class="pk-grg-label" for="grgFKind">Board type</label>
@@ -4125,7 +4125,7 @@
             <p class="pk-note" style="margin-top:0" id="grgDisclaimer"></p>
             <div id="grgRegistry"></div>
             <label class="pk-grg-label" for="grgCheckInput">Check a board before you buy — board ID or serial</label>
-            <input class="pk-grg-input" id="grgCheckInput" type="text" maxlength="60" placeholder="e.g. OW300777">
+            <input class="pk-grg-input" id="grgCheckInput" type="text" maxlength="60" placeholder="e.g. OW999999">
             <button type="button" class="pk-btn" id="grgBtnCheck">Check this board</button>
             <div id="grgCheckResult"></div>
           </div>
@@ -19173,9 +19173,9 @@ if (typeof window !== "undefined") window.FloatCoreGarage = GarageCore;
  *     "unknown") — inventing an odometer would break the module's
  *     own honesty model.
  *
- * Pint — OW300777 (fleet record ~/workspace/virtual-fm-board/profiles/
+ * Pint — OW999999 (fleet record ~/workspace/virtual-fm-board/profiles/
  * fleet-references.md, from Tony's FM app screenshots 2026-11-22
- * 06:47): serial OW300777, hardware 5314, firmware Hydrus 5207,
+ * 06:47): serial OW999999, hardware 5314, firmware Hydrus 5207,
  * lifetime odometer 366 mi, battery 82% at capture, ride mode
  * Skyline. Source "companion-app": the maker's app displayed these;
  * FloatCore has never connected to this board (G-10 unproven), so
@@ -19211,11 +19211,11 @@ function advProfile(G) {
 function pintProfile(G) {
   const t = new Date(2026, 10, 22, 6, 47, 0).getTime(); // FM app screenshots, 2026-11-22
   return G.makeProfile({
-    boardId: "OW300777",
-    name: "Pint — OW300777",
+    boardId: "OW999999",
+    name: "Pint — OW999999",
     kind: "fm",
     model: "Onewheel Pint",
-    serial: "OW300777",
+    serial: "OW999999",
     hardware: "5314",
     firmware: "Hydrus 5207",
     mileageMi: G.sourced(366, "companion-app", t),
@@ -19503,7 +19503,7 @@ if (typeof window !== "undefined") window.FloatCoreBadge = BadgeCore;
  * G-1 profile honestly carries nulls. Evidence:
  * { kind: "fm", fmRoute: "removed", hasCapturedUnlock: false }.
  *
- * Pint OW300777 (stock): hardware 5314, firmware Hydrus 5207 —
+ * Pint OW999999 (stock): hardware 5314, firmware Hydrus 5207 —
  * above the dossier's 4141 generation split, so the unlock route is
  * the server-token generation (twin profile pint-stock:
  * handshake_generation_reference_board = "server-token (PROBABLE)";
@@ -19540,7 +19540,7 @@ function gtProfile(G) {
 const FLEET_EVIDENCE = {
   "VESC board": { fmRoute: null, hasCapturedUnlock: false },
   "GT (ReWheel'd)": { fmRoute: "removed", hasCapturedUnlock: false },
-  "OW300777": { fmRoute: "server-token", hasCapturedUnlock: false },
+  "OW999999": { fmRoute: "server-token", hasCapturedUnlock: false },
 };
 
 function evidenceFor(profile) {
@@ -20128,7 +20128,7 @@ if (typeof window !== "undefined") window.FloatCoreOwnership = OwnershipCore;
  * FloatCore's founding pair (Tony; a founding maker partner).
  * The boards are the fleet's real boards, in their real identities
  * (cf. multi-board-garage/src/garage-fixtures.js):
- *   - Pint OW300777 — serial OW300777, Tony's stock Pint.
+ *   - Pint OW999999 — serial OW999999, Tony's stock Pint.
  *   - The ADV ("VESC board", the BLE name the pack connects to) —
  *     serial honestly null: no verified serial for Tony's ADV200
  *     exists in the record, so the fixture carries none and the
@@ -20161,7 +20161,7 @@ function profiles() {
 function seedRegistered(O, storage) {
   const { tony } = profiles();
   const store = new O.OwnershipStore(storage);
-  O.registerBoard(store, { boardId: "OW300777", boardName: "Pint — OW300777", serial: "OW300777" }, tony, T_REG);
+  O.registerBoard(store, { boardId: "OW999999", boardName: "Pint — OW999999", serial: "OW999999" }, tony, T_REG);
   O.registerBoard(store, { boardId: "VESC board", boardName: "XRV — Floatwheel ADV", serial: null }, tony, T_REG + 60000);
   return store;
 }
@@ -20169,14 +20169,14 @@ function seedRegistered(O, storage) {
 function seedPending(O, storage) {
   const { tony, partner } = profiles();
   const store = seedRegistered(O, storage);
-  O.initiateTransfer(store, "OW300777", tony, partner, T_INIT);
+  O.initiateTransfer(store, "OW999999", tony, partner, T_INIT);
   return store;
 }
 
 function seedTransferred(O, storage) {
   const { partner } = profiles();
   const store = seedPending(O, storage);
-  O.acceptTransfer(store, "OW300777", partner, T_ACCEPT);
+  O.acceptTransfer(store, "OW999999", partner, T_ACCEPT);
   return store;
 }
 
@@ -20805,8 +20805,8 @@ if (typeof window !== "undefined") window.FloatCoreStolen = StolenCore;
  * The fleet's real documented states, reused from the sibling
  * modules' fixtures so G-8's proof stands on the same record as
  * G-1/G-2:
- *   - Pint OW300777 (files/multi-board-garage/src/garage-fixtures.js):
- *     serial OW300777, HW 5314, Hydrus 5207, 366 mi / 82% from the FM
+ *   - Pint OW999999 (files/multi-board-garage/src/garage-fixtures.js):
+ *     serial OW999999, HW 5314, Hydrus 5207, 366 mi / 82% from the FM
  *     app screenshots 2026-11-22 06:47 — the board with a serial on
  *     file, so it carries the report fixture.
  *   - The ADV profile likewise (serial honestly null — its report
@@ -20815,7 +20815,7 @@ if (typeof window !== "undefined") window.FloatCoreStolen = StolenCore;
  * The last-seen point is a G-2 record built through G-2's REAL
  * constructor (makePointRecord) at suite/preview runtime — never a
  * hand-written literal — at the same fixture position the G-2
- * captures used (41.47310, -87.06110, ±18 m). The position is a
+ * captures used (39.76840, -86.15810, ±18 m). The position is a
  * fixture: no real board was ever at it in this record, and every
  * surface that shows it banners FIXTURE in frame.
  *
@@ -20843,8 +20843,8 @@ function pintPhotos(S) {
  * on file; ADV registered with none. Nothing marked yet. */
 function seedStolenStore(S, storage) {
   const store = new S.StolenStore(storage);
-  S.registerBoard(store, OWNER, "OW300777");
-  for (const p of pintPhotos(S)) S.addPhoto(store, OWNER, "OW300777", p);
+  S.registerBoard(store, OWNER, "OW999999");
+  for (const p of pintPhotos(S)) S.addPhoto(store, OWNER, "OW999999", p);
   S.registerBoard(store, OWNER, "VESC board");
   return store;
 }
@@ -20852,8 +20852,8 @@ function seedStolenStore(S, storage) {
 /* A G-2 point record for the Pint, built by G-2's own constructor:
  * a disconnect fix 2 h before fixtureNow. L = lastseen-core. */
 function pintLastSeenPoint(L) {
-  const pos = { coords: { latitude: 41.47310, longitude: -87.06110, accuracy: 18 } };
-  return L.makePointRecord("OW300777", "disconnect", pos, fixtureNow() - 2 * 3600 * 1000);
+  const pos = { coords: { latitude: 39.76840, longitude: -86.15810, accuracy: 18 } };
+  return L.makePointRecord("OW999999", "disconnect", pos, fixtureNow() - 2 * 3600 * 1000);
 }
 
 const StolenFixtures = { fixtureNow, OWNER, SECOND, pintPhotos, seedStolenStore, pintLastSeenPoint };
@@ -24362,7 +24362,7 @@ function fixtureListings() {
 function pintProfile() {
   const t = Date.UTC(2026, 10, 20, 12, 0, 0);
   return GCf.makeProfile({
-    boardId: "OW300777", name: "Pint — OW300777", kind: "fm", model: "Pint", serial: "OW300777",
+    boardId: "OW999999", name: "Pint — OW999999", kind: "fm", model: "Pint", serial: "OW999999",
     mileageMi: GCf.sourced(366, "companion-app", t),
     batteryPct: GCf.sourced(82, "companion-app", t),
     health: null, lastConnectedAt: null,
@@ -24378,7 +24378,7 @@ function scenarios() {
      * main path. History = H-1's drifted fixture log (12 sessions,
      * repeat fault 4, sag + motor-temp drift). */
     fullClean: {
-      listing: pint, boardRef: { serial: "OW300777", boardId: "OW300777" },
+      listing: pint, boardRef: { serial: "OW999999", boardId: "OW999999" },
       ownershipStore: registered, historyRows: HF.DRIFTED_ROWS, garageProfile: pintProfile(), nowMs: NOW,
     },
     /* Stolen-flagged board (G-7's ADV drill): the check answers
@@ -24394,7 +24394,7 @@ function scenarios() {
     },
     /* Registered board, zero history rows. */
     noHistory: {
-      listing: pint, boardRef: { serial: "OW300777", boardId: "OW300777" },
+      listing: pint, boardRef: { serial: "OW999999", boardId: "OW999999" },
       ownershipStore: registered, historyRows: [], garageProfile: null, nowMs: NOW,
     },
     /* The W-2 listing as it actually ships: no identity attached. */
@@ -28703,12 +28703,12 @@ if (typeof window !== "undefined") window.PoseFrameAdapters = PoseFrameAdapters;
         for (const p of seeded.boards()) grgStore.upsert(p);
         const tony = { profileId: "tony", displayName: "Tony" };
         const tReg = new Date(2026, 10, 20, 10, 0, 0).getTime();
-        try { OW10.registerBoard(grgOwnStore, { boardId: "OW300777", boardName: "Pint — OW300777", serial: "OW300777" }, tony, tReg); } catch (e) { /* already registered */ }
+        try { OW10.registerBoard(grgOwnStore, { boardId: "OW999999", boardName: "Pint — OW999999", serial: "OW999999" }, tony, tReg); } catch (e) { /* already registered */ }
         try { OW10.registerBoard(grgOwnStore, { boardId: "VESC board", boardName: "XRV — Floatwheel ADV", serial: null }, tony, tReg + 60000); } catch (e) { /* already registered */ }
         try {
-          ST10.registerBoard(grgPhotoStore, "tony", "OW300777");
+          ST10.registerBoard(grgPhotoStore, "tony", "OW999999");
           const SF = window.FloatCoreStolenFixtures;
-          if (SF) for (const ph of SF.pintPhotos(ST10)) { try { ST10.addPhoto(grgPhotoStore, "tony", "OW300777", ph); } catch (e) { /* photo already on file */ } }
+          if (SF) for (const ph of SF.pintPhotos(ST10)) { try { ST10.addPhoto(grgPhotoStore, "tony", "OW999999", ph); } catch (e) { /* photo already on file */ } }
           const pt = SF ? SF.pintLastSeenPoint(LS10) : null;
           if (pt) grgLsStore.append(pt);
         } catch (e) { /* fixture photos/last-seen are capture dressing */ }
@@ -28942,29 +28942,29 @@ if (typeof window !== "undefined") window.PoseFrameAdapters = PoseFrameAdapters;
       const mem = grgMemStorage();
       const gs = GFX10.seedFixtureStore(GG10, mem);
       const gv = GG10.describeGarage(gs, null, GFX10.fixtureNow());
-      const advCard = gv.cards.find((c) => c.boardId === "VESC board"), pintCard = gv.cards.find((c) => c.boardId === "OW300777");
+      const advCard = gv.cards.find((c) => c.boardId === "VESC board"), pintCard = gv.cards.find((c) => c.boardId === "OW999999");
       tcheck("garage-stored-fleet-renders", !!advCard && advCard.battery.text === "83%" && advCard.mileage.state === "unknown" && !!pintCard && pintCard.mileage.text === "366 mi" && pintCard.lastConnected.state === "unknown", "ADV 83% stored + mileage honestly unknown; Pint 366 mi companion-app, never connected");
       /* the alignment, graded end to end on memory stores */
       const om = grgMemStorage();
       const os = new OW10.OwnershipStore(om), ps = new ST10.StolenStore(om);
       const tony = { profileId: "tony", displayName: "Tony" };
-      OW10.registerBoard(os, { boardId: "OW300777", boardName: "Pint — OW300777", serial: "OW300777" }, tony, 1000);
+      OW10.registerBoard(os, { boardId: "OW999999", boardName: "Pint — OW999999", serial: "OW999999" }, tony, 1000);
       const savedOwn = grgOwnStore, savedPhoto = grgPhotoStore;
       grgOwnStore = os; grgPhotoStore = ps;
       let alignOk = false, alignDetail = "";
       try {
-        const cleanMap = grgMapStolenCheck(grgG8Shape("OW300777")) === "clean" && OW10.stolenCheck(os, { boardId: "OW300777" }, null).status === "clean";
+        const cleanMap = grgMapStolenCheck(grgG8Shape("OW999999")) === "clean" && OW10.stolenCheck(os, { boardId: "OW999999" }, null).status === "clean";
         const noneMap = grgMapStolenCheck(grgG8Shape("NOPE")) === "not-registered" && OW10.stolenCheck(os, { boardId: "NOPE" }, null).status === "not-registered";
-        OW10.reportStolen(os, "OW300777", tony, 2000);
-        const flaggedMap = grgMapStolenCheck(grgG8Shape("OW300777")) === "stolen" && OW10.stolenCheck(os, { boardId: "OW300777" }, null).status === "stolen";
-        const synth = grgSynthStolenRecord("OW300777");
+        OW10.reportStolen(os, "OW999999", tony, 2000);
+        const flaggedMap = grgMapStolenCheck(grgG8Shape("OW999999")) === "stolen" && OW10.stolenCheck(os, { boardId: "OW999999" }, null).status === "stolen";
+        const synth = grgSynthStolenRecord("OW999999");
         const derived = ST10.deriveStatus(synth);
         let reportOk = false, clearRefuses = false;
-        try { const rep = ST10.buildReport({ record: synth, profile: pint, point: null, lastEvent: null, generatedAt: 3000 }); reportOk = rep.serial === "OW300777" && ST10.renderReportText(rep, synth).includes("REPORTED STOLEN"); } catch (e) { reportOk = false; }
-        OW10.clearStolen(os, "OW300777", tony, 4000);
-        const synth2 = grgSynthStolenRecord("OW300777");
+        try { const rep = ST10.buildReport({ record: synth, profile: pint, point: null, lastEvent: null, generatedAt: 3000 }); reportOk = rep.serial === "OW999999" && ST10.renderReportText(rep, synth).includes("REPORTED STOLEN"); } catch (e) { reportOk = false; }
+        OW10.clearStolen(os, "OW999999", tony, 4000);
+        const synth2 = grgSynthStolenRecord("OW999999");
         try { ST10.buildReport({ record: synth2, profile: pint, point: null, lastEvent: null, generatedAt: 5000 }); clearRefuses = false; } catch (e) { clearRefuses = true; }
-        const photoRec = ps.get("OW300777");
+        const photoRec = ps.get("OW999999");
         const singleFlag = !photoRec || (photoRec.events || []).length === 0;
         alignOk = cleanMap && noneMap && flaggedMap && derived.state === "stolen" && reportOk && clearRefuses && singleFlag;
         alignDetail = "clean->clean " + cleanMap + " / none->not-registered " + noneMap + " / flagged->stolen " + flaggedMap + " / synth derived " + derived.state + " / report-from-G-7-flag " + reportOk + " / cleared-flag-refuses-report " + clearRefuses + " / G-8 store event-free " + singleFlag;
@@ -29412,7 +29412,7 @@ if (typeof window !== "undefined") window.PoseFrameAdapters = PoseFrameAdapters;
     let h = '<div id="mkHealthMount"><div class="pk-state-line" data-measure>Health report + ownership check</div>';
     h += '<p class="pk-note">One report for this listing, from the board\'s own history only. Read the board\'s serial or board ID off the board itself, with the seller present, and enter it here — with no identity supplied, no check is run and nothing is claimed about any specific board.</p>';
     h += '<label class="pk-mkt-label" for="mkHealthSerial">Board serial (read off the board)</label>';
-    h += '<input class="pk-mkt-input" id="mkHealthSerial" type="text" maxlength="80" placeholder="e.g. OW300777" value="' + mkHealthEsc312(st.serial) + '">';
+    h += '<input class="pk-mkt-input" id="mkHealthSerial" type="text" maxlength="80" placeholder="e.g. OW999999" value="' + mkHealthEsc312(st.serial) + '">';
     h += '<label class="pk-mkt-label" for="mkHealthBoardId">Board ID (if different)</label>';
     h += '<input class="pk-mkt-input" id="mkHealthBoardId" type="text" maxlength="80" placeholder="Board ID, if it differs from the serial" value="' + mkHealthEsc312(st.boardId) + '">';
     h += '<button type="button" class="pk-btn pk-btn-gold" id="mkHealthRun">Run health report</button>';
